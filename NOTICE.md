@@ -31,18 +31,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-## Word frequency and bigram data
+## Data files
 
-`data/persian-word-freq.txt` and `data/persian-bigrams.txt` are word and
-word-pair counts computed by `scripts/` from these corpora. They contain no
-running text.
-
-- Persian Wikipedia dump, Wikimedia Foundation and its contributors, licensed
-  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The derived
-  counts are shared under the same licence.
-- OpenSubtitles (OPUS fa mono, 2018), https://opus.nlpl.eu/OpenSubtitles.php,
-  P. Lison and J. Tiedemann, "OpenSubtitles2016". Used under the OpenSubtitles
-  and OPUS terms.
-- CC-100 (fa), Conneau et al., "Unsupervised Cross-lingual Representation
-  Learning at Scale", ACL 2020, and Wenzek et al., "CCNet", LREC 2020. Derived
-  from Common Crawl, used under the Common Crawl terms of use.
+Licences and credits for everything in `data/` are kept next to the data, in
+`data/LICENSE.md`.

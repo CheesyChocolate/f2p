@@ -48,5 +48,6 @@ reversed order.
 
 ## License
 
-MIT, see `LICENSE`. Third-party credits (finglish, Wikipedia CC BY-SA,
-OpenSubtitles, CC-100) are in `NOTICE.md`.
+MIT, see `LICENSE`. Third-party credits are in `NOTICE.md`; data licences
+(finglish MIT, Wikipedia CC BY-SA, OpenSubtitles, CC-100) are in
+`data/LICENSE.md`.

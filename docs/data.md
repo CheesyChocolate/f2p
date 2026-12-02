@@ -51,4 +51,4 @@ do not type it.
 
 ## Licensing
 
-See `NOTICE.md` in the repository root for the attributions.
+Licences for the data files are in `data/LICENSE.md`.
