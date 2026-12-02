@@ -88,7 +88,7 @@ def main():
     kind, path, prefix = sys.argv[1:4]
     vocab = None
     if len(sys.argv) > 4:
-        vocab = set(l.split("\t")[0] for l in open(sys.argv[4], encoding="utf8"))
+        vocab = set(l.strip().split("\t")[0] for l in open(sys.argv[4], encoding="utf8"))
     uni = Counter()
     bi = Counter()
     total = 0
@@ -140,7 +140,8 @@ def main():
                 if c < 3:
                     break
                 o.write(f"{a}\t{b}\t{c}\n")
-    with open(prefix + ".total", "w") as o:
+    # the bigram pass keeps its own total so the unigram one is never clobbered
+    with open(prefix + (".total" if vocab is None else ".bi.total"), "w") as o:
         o.write(f"{total}\n")
     print(kind, "done", n, "lines", total, "tokens", file=sys.stderr)
 
