@@ -69,3 +69,35 @@ standalone numbers.
 Publish the engine as a crate with a small C or Python binding, so other tools
 can use it without shelling out to the binary. The `Engine` API already
 separates conversion from the REPL and CLI.
+
+## Small model instead of tables and data
+
+Idea: replace the tables, dictionary and frequency data with a small
+character-level transformer (or seq2seq model) that converts Finglish to
+Persian directly.
+
+For: it sees the whole sentence, copes with spellings the tables cannot
+produce, and handles ambiguity (`chai` vs `چی`) and silent letters better.
+
+Against:
+- There is almost no real Finglish paired with Persian. The Latin side would
+  be synthetic (romanised Persian plus noise), so the model learns the
+  generator's habits, not real typing. The gold file (272 lines) is too small
+  to judge it.
+- Ranked alternatives for the `:N M` pick need beam search.
+- Startup time and size: a model file of tens of MB and an inference runtime
+  (candle, burn or ONNX), against a few milliseconds today.
+- A model can invent words; the tables only produce real Persian letters.
+- The remaining errors are mostly genuine ambiguity and spelling convention,
+  which a model needs the same context data to resolve.
+
+## Small language model as reranker
+
+A safer version of the idea above: keep the tables and dict as the candidate
+generator and use a small Persian character or word language model only to
+rescore candidates, in the same Viterbi pass that uses bigrams today. Train it
+on the corpora already on Olympus, so no synthetic Finglish is needed.
+
+Steps: check whether Olympus has a GPU (decides the model size), train a tiny
+Persian LM, compare it against the bigram reranker with the eval file, and
+keep it only if it clearly wins on dev and on blind gold entries.
