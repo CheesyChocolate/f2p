@@ -32,6 +32,15 @@ make                  # fmt, clippy, release build
 sudo -A make install  # copies to /usr/local/bin/f2p
 ```
 
+## Releases
+
+Pushes to `trunk` run CI (`.github/workflows/ci.yml`: fmt, clippy, tests).
+`release.yml` then runs semantic-release: commits starting with `feat:` or
+`fix:` (or marked `BREAKING CHANGE`) make a new version, bump `Cargo.toml` and
+`Cargo.lock`, update `CHANGELOG.md`, tag, and create the GitHub release. Release
+binaries for Linux (x86_64, aarch64) and macOS (arm64) are built and attached
+with checksums. `docs:`, `chore:` and `refactor:` commits do not release.
+
 ## Layout
 
 - `src/variations.rs` letter-group segmentation (kh, sh, aa, ...)
