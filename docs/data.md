@@ -43,8 +43,11 @@ python3 count.py opus  ... work/opus  work/vocab.txt   # writes work/opus.bi.tsv
 python3 combine_bi.py bi.tsv 600000 0.4 0.2 0.4        # -> data/persian-bigrams.txt
 ```
 
-Caution: the bigram pass rewrites `work/<src>.total`. Rename those to
-`.bi.total` and restore the unigram totals before running `combine.py` again.
+Bigram passes write `work/<src>.bi.total` and leave the unigram totals alone.
+
+The new lists replaced the 2012 data after beating it on every gold split
+(see `evaluation.md`). Tanwin was stripped from the dict adverbs because people
+do not type it.
 
 ## Licensing note
 

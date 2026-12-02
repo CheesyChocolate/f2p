@@ -41,4 +41,14 @@ Remaining known failure types: genuinely ambiguous words (`chai` vs `چی`,
 `ali` vs `عالی`), final `e` (`nakone` vs `نکن`), and table gaps such as a
 silent `y` (`biyam` for `بیام`).
 
-Bigram results are recorded below once added.
+Final comparison on all gold entries (top-1):
+
+| | old data | new unigram | + bigrams | + dict without tanwin |
+|---|---|---|---|---|
+| dev words | 88.6% | 92.9% | 92.9% | 94.3% |
+| dev phrases | 41.3% | 69.6% | 78.3% | 80.4% |
+| test words | 89.9% | 95.7% | 95.7% | 95.7% |
+| test phrases | 52.2% | 69.6% | 71.7% | 73.9% |
+
+Many remaining misses are spelling-convention differences in the gold file
+(`میریم` vs `می‌ریم`), not conversion errors.
