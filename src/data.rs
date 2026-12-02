@@ -6,7 +6,7 @@ const BEGINNING: &str = include_str!("../data/f2p-beginning.txt");
 const MIDDLE: &str = include_str!("../data/f2p-middle.txt");
 const ENDING: &str = include_str!("../data/f2p-ending.txt");
 const DICT: &str = include_str!("../data/f2p-dict.txt");
-const FREQ: &str = include_str!("../data/persian-word-freq.txt");
+static FREQ_FST: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/freq.fst"));
 
 /// Letter -> possible Persian renderings (position specific).
 pub type Table = HashMap<String, Vec<String>>;
@@ -18,7 +18,7 @@ pub struct Data {
     /// Exact finglish word -> Persian word.
     pub dict: HashMap<String, String>,
     /// Persian word -> corpus frequency.
-    pub freq: HashMap<String, u64>,
+    pub freq: fst::Map<&'static [u8]>,
 }
 
 fn parse_table(src: &str) -> Table {
@@ -43,18 +43,6 @@ fn parse_dict(src: &str) -> HashMap<String, String> {
         .collect()
 }
 
-fn parse_freq(src: &str) -> HashMap<String, u64> {
-    src.lines()
-        .filter(|l| !l.starts_with('#'))
-        .filter_map(|l| {
-            let mut it = l.split_whitespace();
-            let w = it.next()?;
-            let n = it.next()?.parse().ok()?;
-            Some((w.to_string(), n))
-        })
-        .collect()
-}
-
 impl Data {
     pub fn embedded() -> Self {
         Self {
@@ -62,7 +50,7 @@ impl Data {
             middle: parse_table(MIDDLE),
             ending: parse_table(ENDING),
             dict: parse_dict(DICT),
-            freq: parse_freq(FREQ),
+            freq: fst::Map::new(FREQ_FST).expect("valid freq fst"),
         }
     }
 }

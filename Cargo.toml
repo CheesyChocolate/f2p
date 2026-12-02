@@ -6,4 +6,8 @@ edition = "2024"
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
+fst = "0.4.7"
 rustyline = "19.0.0"
+
+[build-dependencies]
+fst = "0.4.7"

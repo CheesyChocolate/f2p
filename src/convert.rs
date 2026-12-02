@@ -59,7 +59,7 @@ impl Engine {
         for seg in variations(&lower) {
             for text in self.expand(&seg) {
                 if !out.iter().any(|c| c.text == text) {
-                    let freq = self.data.freq.get(&text).copied().unwrap_or(0);
+                    let freq = self.data.freq.get(text.as_bytes()).unwrap_or(0);
                     out.push(Candidate { text, freq });
                 }
             }
