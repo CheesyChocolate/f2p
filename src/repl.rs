@@ -3,7 +3,13 @@
 use crate::clipboard;
 use f2p::visual::visual;
 use f2p::{Engine, Segment, render};
-use rustyline::{DefaultEditor, error::ReadlineError};
+use rustyline::highlight::Highlighter;
+use rustyline::hint::Hinter;
+use rustyline::history::DefaultHistory;
+use rustyline::{Completer, Context, Editor, Helper, Validator, error::ReadlineError};
+use std::borrow::Cow;
+use std::cell::Cell;
+use std::rc::Rc;
 
 const HELP: &str = "\
 type finglish to convert it
@@ -13,12 +19,45 @@ type finglish to convert it
   :h     this help
   :q     quit (also Ctrl-D)";
 
-pub fn run(engine: &Engine, limit: usize, mut rtl: bool) -> anyhow::Result<()> {
-    let mut rl = DefaultEditor::new()?;
+/// Live preview: a dimmed hint after the cursor, recomputed on every keystroke.
+#[derive(Helper, Completer, Validator)]
+struct Live<'a> {
+    engine: &'a Engine,
+    rtl: Rc<Cell<bool>>,
+}
+
+impl Hinter for Live<'_> {
+    type Hint = String;
+
+    fn hint(&self, line: &str, pos: usize, _ctx: &Context<'_>) -> Option<String> {
+        // Only at the end of the line, and never for :commands.
+        if pos != line.len() || line.trim().is_empty() || line.trim_start().starts_with(':') {
+            return None;
+        }
+        let out = self.engine.convert(line.trim());
+        let out = if self.rtl.get() { visual(&out) } else { out };
+        Some(format!("  \u{2192} {out}"))
+    }
+}
+
+impl Highlighter for Live<'_> {
+    fn highlight_hint<'h>(&self, hint: &'h str) -> Cow<'h, str> {
+        Cow::Owned(format!("\x1b[2m{hint}\x1b[0m"))
+    }
+}
+
+pub fn run(engine: &Engine, limit: usize, rtl_init: bool) -> anyhow::Result<()> {
+    let rtl_cell = Rc::new(Cell::new(rtl_init));
+    let mut rl = Editor::<Live, DefaultHistory>::new()?;
+    rl.set_helper(Some(Live {
+        engine,
+        rtl: rtl_cell.clone(),
+    }));
     let mut segs: Vec<Segment> = Vec::new();
     let mut choices: Vec<usize> = Vec::new();
 
     loop {
+        let mut rtl = rtl_cell.get();
         let line = match rl.readline("f2p> ") {
             Ok(l) => l,
             Err(ReadlineError::Interrupted) => continue,
@@ -37,6 +76,7 @@ pub fn run(engine: &Engine, limit: usize, mut rtl: bool) -> anyhow::Result<()> {
                 ["h" | "help"] => println!("{HELP}"),
                 ["r" | "rtl"] => {
                     rtl = !rtl;
+                    rtl_cell.set(rtl);
                     println!("rtl line {}", if rtl { "on" } else { "off" });
                 }
                 ["c" | "copy"] => match clipboard::copy(&render(&segs, &choices)) {
