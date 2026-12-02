@@ -16,6 +16,15 @@ ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:q` quits.
 All data is embedded in the binary; the frequency list is compiled to an FST
 at build time (`build.rs`), so startup is a few milliseconds.
 
+## Tips
+
+- Long vowels: `aa`/`oo`/`ee`. Final `e` is a silent ه only if you type
+  `h` (`chandeh`); `chande` reads as `چنده` when it fits the sentence.
+- Mixed text and punctuation are kept; `, ? ;` become `، ؟ ؛`. Tokens with
+  digits (`mp3`) are left alone.
+- Run `cargo run --release --example eval` to score the converter against
+  `tests/gold.tsv`.
+
 ## Install
 
 ```
@@ -28,13 +37,16 @@ sudo -A make install  # copies to /usr/local/bin/f2p
 - `src/variations.rs` letter-group segmentation (kh, sh, aa, ...)
 - `src/convert.rs` engine: candidates, ranking, tokenizing
 - `src/repl.rs`, `src/main.rs`, `src/clipboard.rs` front ends
-- `data/` tables, dictionary and frequency list from
-  [finglish](https://github.com/elektito/finglish)
+- `src/context.rs` sentence-level Viterbi reranking with word pairs
+- `data/` letter tables and dictionary (from
+  [finglish](https://github.com/elektito/finglish)), plus frequency and bigram
+  lists built from Persian Wikipedia, OpenSubtitles and CC-100
+- `docs/` architecture, data pipeline and evaluation; `scripts/` rebuilds data
 
 ## Ideas
 
 - user dictionary overlay in `~/.config/f2p` for names and corrections
-- bigram/context ranking, learning from REPL picks
+- learning from REPL picks
 - fzf-style TUI picker
 
 ## RTL display
