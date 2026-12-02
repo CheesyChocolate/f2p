@@ -8,6 +8,7 @@ const ENDING: &str = include_str!("../data/f2p-ending.txt");
 const DICT: &str = include_str!("../data/f2p-dict.txt");
 static FREQ_FST: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/freq.fst"));
 
+static BIGRAM_FST: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/bigram.fst"));
 static SURFACES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/surf.bin"));
 
 fn u32_at(i: usize) -> usize {
@@ -34,6 +35,8 @@ pub struct Data {
     pub dict: HashMap<String, String>,
     /// Persian word -> corpus frequency.
     pub freq: fst::Map<&'static [u8]>,
+    /// "w1 w2" (ZWNJ-stripped) -> pair score, same units as `freq`.
+    pub bigrams: fst::Map<&'static [u8]>,
 }
 
 fn parse_table(src: &str) -> Table {
@@ -72,6 +75,11 @@ impl Data {
         Some((v >> 24, surface(idx)))
     }
 
+    /// Pair score for two ZWNJ-stripped words.
+    pub fn bigram(&self, a: &str, b: &str) -> Option<u64> {
+        self.bigrams.get(format!("{a} {b}").as_bytes())
+    }
+
     pub fn embedded() -> Self {
         Self {
             beginning: parse_table(BEGINNING),
@@ -79,6 +87,7 @@ impl Data {
             ending: parse_table(ENDING),
             dict: parse_dict(DICT),
             freq: fst::Map::new(FREQ_FST).expect("valid freq fst"),
+            bigrams: fst::Map::new(BIGRAM_FST).expect("valid bigram fst"),
         }
     }
 }

@@ -27,8 +27,11 @@ pub enum Segment {
 }
 
 pub struct Engine {
-    data: Data,
+    pub(crate) data: Data,
 }
+
+/// Candidates kept per word while the sentence context is decoded.
+const CONTEXT_K: usize = 8;
 
 fn is_word_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '\''
@@ -147,7 +150,7 @@ impl Engine {
             if in_word && t.chars().any(|c| c.is_ascii_digit()) {
                 segs.push(Segment::Text(t));
             } else if in_word {
-                let candidates = self.word(&t, limit);
+                let candidates = self.word(&t, limit.max(CONTEXT_K));
                 segs.push(Segment::Word { src: t, candidates });
             } else {
                 segs.push(Segment::Text(t.chars().map(map_punct).collect()));
@@ -170,6 +173,12 @@ impl Engine {
             buf.push(c);
         }
         flush(&mut buf, in_word, &mut segs);
+        self.rerank(&mut segs);
+        for s in &mut segs {
+            if let Segment::Word { candidates, .. } = s {
+                candidates.truncate(limit.max(1));
+            }
+        }
         segs
     }
 

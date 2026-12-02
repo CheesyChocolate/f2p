@@ -72,4 +72,21 @@ fn main() {
     let map = fst::Map::from_iter(fst_entries).expect("build fst");
     fs::write(out.join("freq.fst"), map.as_fst().as_bytes()).expect("write fst");
     fs::write(out.join("surf.bin"), surf).expect("write surfaces");
+
+    // Bigrams: rows `w1<TAB>w2<TAB>score`, words already ZWNJ-stripped.
+    // The file is optional so the engine still builds without it.
+    println!("cargo:rerun-if-changed=data/persian-bigrams.txt");
+    let bi_src = fs::read_to_string("data/persian-bigrams.txt").unwrap_or_default();
+    let mut pairs: Vec<(String, u64)> = bi_src
+        .lines()
+        .filter_map(|l| {
+            let mut it = l.split('\t');
+            let (a, b, n) = (it.next()?, it.next()?, it.next()?);
+            Some((format!("{a} {b}"), n.trim().parse().ok()?))
+        })
+        .collect();
+    pairs.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
+    pairs.dedup_by(|b, a| a.0 == b.0);
+    let bi = fst::Map::from_iter(pairs).expect("build bigram fst");
+    fs::write(out.join("bigram.fst"), bi.as_fst().as_bytes()).expect("write bigram fst");
 }
