@@ -69,8 +69,13 @@ impl Engine {
         let mut out: Vec<Candidate> = Vec::new();
         for seg in variations(&lower) {
             for text in self.expand(&seg) {
+                // Known words are shown in their most common surface form
+                // (which may contain ZWNJ the letter tables cannot emit).
+                let (text, freq) = match self.data.lookup(&text) {
+                    Some((score, surface)) => (surface.to_string(), score),
+                    None => (text, 0),
+                };
                 if !out.iter().any(|c| c.text == text) {
-                    let freq = self.data.freq.get(text.as_bytes()).unwrap_or(0);
                     out.push(Candidate { text, freq });
                 }
             }

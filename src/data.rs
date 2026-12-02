@@ -8,6 +8,21 @@ const ENDING: &str = include_str!("../data/f2p-ending.txt");
 const DICT: &str = include_str!("../data/f2p-dict.txt");
 static FREQ_FST: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/freq.fst"));
 
+static SURFACES: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/surf.bin"));
+
+fn u32_at(i: usize) -> usize {
+    u32::from_le_bytes(SURFACES[i * 4..i * 4 + 4].try_into().expect("4 bytes")) as usize
+}
+
+/// The `idx`-th surface string from the build-time blob.
+fn surface(idx: usize) -> &'static str {
+    let n = u32_at(0);
+    let start = u32_at(1 + idx);
+    let end = u32_at(2 + idx);
+    let base = 4 * (n + 2);
+    std::str::from_utf8(&SURFACES[base + start..base + end]).expect("utf8 surface")
+}
+
 /// Letter -> possible Persian renderings (position specific).
 pub type Table = HashMap<String, Vec<String>>;
 
@@ -50,6 +65,13 @@ fn parse_dict(src: &str) -> HashMap<String, String> {
 }
 
 impl Data {
+    /// Score and best surface form for a ZWNJ-free spelling, if it is a known word.
+    pub fn lookup(&self, key: &str) -> Option<(u64, &'static str)> {
+        let v = self.freq.get(key.as_bytes())?;
+        let idx = (v & 0xff_ffff) as usize;
+        Some((v >> 24, surface(idx)))
+    }
+
     pub fn embedded() -> Self {
         Self {
             beginning: parse_table(BEGINNING),
