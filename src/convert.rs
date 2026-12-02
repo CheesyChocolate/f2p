@@ -31,7 +31,7 @@ pub struct Engine {
 }
 
 fn is_word_char(c: char) -> bool {
-    c.is_ascii_alphabetic() || c == '\''
+    c.is_ascii_alphanumeric() || c == '\''
 }
 
 fn map_punct(c: char) -> char {
@@ -78,6 +78,10 @@ impl Engine {
         // Stable sort keeps generation order (most likely spelling first)
         // among equally frequent (usually unknown) candidates.
         out.sort_by_key(|c| std::cmp::Reverse(c.freq));
+        // Known words beat guesses: drop unknown spellings when any word is known.
+        if out.first().is_some_and(|c| c.freq > 0) {
+            out.retain(|c| c.freq > 0);
+        }
         out.truncate(limit.max(1));
         if out.is_empty() {
             out.push(Candidate {
@@ -134,7 +138,10 @@ impl Engine {
                 return;
             }
             let t = std::mem::take(buf);
-            if in_word {
+            // Tokens containing digits (mp3, html5, v2) stay untouched.
+            if in_word && t.chars().any(|c| c.is_ascii_digit()) {
+                segs.push(Segment::Text(t));
+            } else if in_word {
                 let candidates = self.word(&t, limit);
                 segs.push(Segment::Word { src: t, candidates });
             } else {
@@ -151,7 +158,6 @@ impl Engine {
             } else {
                 is_word_char(c)
             };
-            // Tokens glued to digits (e.g. "mp3") stay untouched.
             if word_char != in_word {
                 flush(&mut buf, in_word, &mut segs);
                 in_word = word_char;
