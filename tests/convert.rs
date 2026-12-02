@@ -50,3 +50,14 @@ fn very_long_word_is_unchanged() {
     let w = "a".repeat(40);
     assert_eq!(engine().convert(&w), w);
 }
+
+#[test]
+fn glide_y_between_i_and_vowel() {
+    assert_eq!(engine().convert("biyam"), "بیام");
+}
+
+#[test]
+fn c_and_ph_letters() {
+    assert_eq!(engine().convert("cafe"), "کافه");
+    assert!(engine().word("phone", 5).iter().any(|c| c.text == "فون"));
+}

@@ -37,6 +37,22 @@ fn is_word_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '\''
 }
 
+/// Remove the `y` of `iy` when a vowel follows ("biyam" -> "biam").
+fn drop_glide(w: &str) -> String {
+    let b = w.as_bytes();
+    let mut out = String::with_capacity(w.len());
+    for i in 0..b.len() {
+        let glide = b[i] == b'y'
+            && i > 0
+            && b[i - 1] == b'i'
+            && b.get(i + 1).is_some_and(|c| b"aeou".contains(c));
+        if !glide {
+            out.push(b[i] as char);
+        }
+    }
+    out
+}
+
 fn map_punct(c: char) -> char {
     match c {
         ',' => '،',
@@ -70,7 +86,14 @@ impl Engine {
         }
 
         let mut out: Vec<Candidate> = Vec::new();
-        for seg in variations(&lower) {
+        // "biyam" is also read as "biam": a y between i and a vowel is
+        // usually just a glide that Persian spells with one ی.
+        let mut spellings = vec![lower.clone()];
+        let glide = drop_glide(&lower);
+        if glide != lower {
+            spellings.push(glide);
+        }
+        for seg in spellings.iter().flat_map(|w| variations(w)) {
             for text in self.expand(&seg) {
                 // Known words are shown in their most common surface form
                 // (which may contain ZWNJ the letter tables cannot emit).

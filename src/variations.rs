@@ -3,7 +3,7 @@
 //! Direct port of the original `variations` function: each returned vector is
 //! one possible segmentation of the word into table keys.
 
-const DIGRAPHS: [&str; 6] = ["kh", "gh", "ch", "sh", "zh", "ck"];
+const DIGRAPHS: [&str; 7] = ["kh", "gh", "ch", "sh", "zh", "ck", "ph"];
 const APOS_AFTER: [&str; 6] = ["a'", "e'", "o'", "i'", "u'", "A'"];
 const APOS_BEFORE: [&str; 6] = ["'a", "'e", "'o", "'i", "'u", "'A"];
 
