@@ -21,6 +21,14 @@ struct Cli {
     #[arg(short = 'n', long, value_name = "N", default_value_t = 1)]
     candidates: usize,
 
+    /// One-shot: also print a display-only visual RTL line to stderr.
+    #[arg(short, long)]
+    rtl: bool,
+
+    /// REPL: start with the visual RTL line off (toggle with :r).
+    #[arg(long)]
+    no_rtl: bool,
+
     /// Copy the result to the clipboard.
     #[arg(short, long)]
     copy: bool,
@@ -50,7 +58,7 @@ fn main() -> Result<()> {
     let stdin_tty = io::stdin().is_terminal();
 
     if cli.interactive || (cli.text.is_empty() && stdin_tty) {
-        return repl::run(&engine, cli.candidates.max(5));
+        return repl::run(&engine, cli.candidates.max(5), !cli.no_rtl);
     }
 
     let mut out = Vec::new();
@@ -63,6 +71,9 @@ fn main() -> Result<()> {
     }
     let result = out.join("\n");
     println!("{result}");
+    if cli.rtl {
+        eprintln!("{}", f2p::visual::visual(&result));
+    }
     if cli.copy {
         clipboard::copy(&result)?;
     }
