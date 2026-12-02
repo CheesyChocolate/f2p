@@ -16,6 +16,13 @@ ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:q` quits.
 All data is embedded in the binary; the frequency list is compiled to an FST
 at build time (`build.rs`), so startup is a few milliseconds.
 
+## Install
+
+```
+make                  # fmt, clippy, release build
+sudo -A make install  # copies to /usr/local/bin/f2p
+```
+
 ## Layout
 
 - `src/variations.rs` letter-group segmentation (kh, sh, aa, ...)
