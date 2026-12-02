@@ -10,7 +10,7 @@ f2p -c salam                # also copy result to clipboard
 f2p                         # REPL (also: f2p -i)
 ```
 
-REPL: type finglish, see the result plus a numbered candidate table per
+REPL: a dimmed live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
 ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:q` quits.
 
 All data is embedded in the binary; the frequency list is compiled to an FST
