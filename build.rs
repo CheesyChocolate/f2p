@@ -17,8 +17,8 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
 
     let src = fs::read_to_string("data/persian-word-freq.txt").expect("read freq list");
-    // key -> (total score, best surface, best surface score)
-    let mut groups: HashMap<String, (u64, String, u64)> = HashMap::new();
+    // key -> every surface spelling with its score
+    let mut groups: HashMap<String, Vec<(String, u64)>> = HashMap::new();
     for l in src.lines().filter(|l| !l.starts_with('#')) {
         let mut it = l.split_whitespace();
         let (Some(w), Some(n)) = (it.next(), it.next()) else {
@@ -26,14 +26,28 @@ fn main() {
         };
         let Ok(n) = n.parse::<u64>() else { continue };
         let key: String = w.chars().filter(|&c| c != ZWNJ).collect();
-        let e = groups.entry(key).or_insert((0, String::new(), 0));
-        e.0 += n;
-        if n > e.2 {
-            e.1 = w.to_string();
-            e.2 = n;
-        }
+        groups.entry(key).or_default().push((w.to_string(), n));
     }
-    let mut entries: Vec<(String, (u64, String, u64))> = groups.into_iter().collect();
+    // (key, (total score, chosen surface, _))
+    let mut entries: Vec<(String, (u64, String, u64))> = groups
+        .into_iter()
+        .map(|(key, forms)| {
+            let total: u64 = forms.iter().map(|f| f.1).sum();
+            // People often type words without the ZWNJ the orthography wants
+            // (میخوام), so prefer a ZWNJ spelling once it holds >= 10% of the mass.
+            let best_of = |only_zwnj: bool| {
+                forms
+                    .iter()
+                    .filter(|f| !only_zwnj || f.0.contains(ZWNJ))
+                    .max_by_key(|f| f.1)
+            };
+            let chosen = match best_of(true) {
+                Some(z) if z.1 * 10 >= total => z,
+                _ => best_of(false).expect("non-empty group"),
+            };
+            (key, (total, chosen.0.clone(), chosen.1))
+        })
+        .collect();
     entries.sort_by(|a, b| a.0.cmp(&b.0));
 
     let mut offsets: Vec<u32> = vec![0];
