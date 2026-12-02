@@ -49,9 +49,6 @@ The new lists replaced the 2012 data after beating it on every gold split
 (see `evaluation.md`). Tanwin was stripped from the dict adverbs because people
 do not type it.
 
-## Licensing note
+## Licensing
 
-The files in `data/` derive from the finglish package and from corpora with
-their own terms (Wikipedia is CC BY-SA, OpenSubtitles and CC-100 have their own
-conditions). Attribution headers were removed on request, so add the proper
-notices back before sharing or publishing the repository.
+See `NOTICE.md` in the repository root for the attributions.

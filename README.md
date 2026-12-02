@@ -45,3 +45,8 @@ The candidate table also uses visual order. Toggle with `:r`, start without it
 via `--no-rtl`. One-shot: `f2p -r text` prints the visual line to stderr, so
 stdout stays clean. Never copy the visual line, it is presentation forms in
 reversed order.
+
+## License
+
+MIT, see `LICENSE`. Third-party credits (finglish, Wikipedia CC BY-SA,
+OpenSubtitles, CC-100) are in `NOTICE.md`.
