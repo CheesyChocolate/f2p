@@ -9,7 +9,13 @@ fn main() {
     let verbose = std::env::args().any(|a| a == "-v");
     // [split][kind] -> (n, top1, top3)
     let mut stats = [[(0u32, 0u32, 0u32); 2]; 2];
-    for (i, line) in data.lines().enumerate() {
+    // `--from N` skips the first N lines (score only the later, unseen entries).
+    let from: usize = std::env::args()
+        .skip_while(|a| a != "--from")
+        .nth(1)
+        .and_then(|n| n.parse().ok())
+        .unwrap_or(0);
+    for (i, line) in data.lines().enumerate().skip(from) {
         let Some((src, gold)) = line.split_once('\t') else {
             continue;
         };
