@@ -21,7 +21,7 @@ f2p converts Finglish (Persian typed in Latin letters) to Persian script.
 ## Data layout
 
 - `persian-word-freq.txt`: `surface<TAB>score`. Score is weighted parts per
-  million times 100. Built by the pipeline in `docs/pipeline/`.
+  million times 100. Built by the pipeline in `scripts/`.
 - `persian-bigrams.txt`: `w1<TAB>w2<TAB>score`, same units, words stored without
   ZWNJ.
 - `build.rs` turns both into FSTs at build time, so startup does no parsing

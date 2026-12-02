@@ -11,7 +11,7 @@
 The old list was Persian Wikipedia from 2012. Casual forms (`میخوام`, `خونه`,
 `چطوری`) were rare or missing, which is why casual finglish ranked badly.
 
-## Normalisation (docs/pipeline/count.py)
+## Normalisation (scripts/count.py)
 
 - Arabic yeh and kaf forms mapped to Persian ی and ک; hamza-alef variants to ا.
 - Diacritics, tatweel, ZWJ and directional marks removed.
@@ -31,7 +31,7 @@ ZWNJ-stripped form.
 
 ## Rebuilding
 
-Scripts are in `docs/pipeline/` and were run on a remote server with python3:
+Scripts are in `scripts/` and were run on a remote server with python3:
 
 ```
 python3 count.py opus  opus-fa.txt.gz        work/opus
