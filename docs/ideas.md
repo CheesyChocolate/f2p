@@ -51,3 +51,21 @@ blind.
 - A `make dist` target that makes a release tarball (binary, `LICENSE`,
   `NOTICE.md`, `data/LICENSE.md`).
 - A GitHub release with the binary attached for each tag.
+
+## Mixed-language passthrough
+
+Detect English words (`meeting`, `deadline`, `commit`) and leave them in Latin
+letters instead of converting them. Useful for Persian text with English tech
+terms. Needs a word list or a classifier, and a way to force either reading.
+
+## Persian digits and punctuation
+
+An option to turn `1234` into `۱۲۳۴` and `%` into `٪`. Digits are left alone
+today on purpose (tokens like `mp3` must stay intact), so apply it only to
+standalone numbers.
+
+## Library crate and bindings
+
+Publish the engine as a crate with a small C or Python binding, so other tools
+can use it without shelling out to the binary. The `Engine` API already
+separates conversion from the REPL and CLI.
