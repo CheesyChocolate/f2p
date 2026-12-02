@@ -20,6 +20,20 @@ fn digits_and_unknown_symbols_pass_through() {
 }
 
 #[test]
+fn tokens_with_digits_are_untouched() {
+    assert_eq!(engine().convert("mp3 html5 v2"), "mp3 html5 v2");
+    assert_eq!(engine().convert("salam mp3"), "سلام mp3");
+}
+
+#[test]
+fn unknown_candidates_dropped_when_known_exist() {
+    let segs = engine().phrase("chetori", 10);
+    if let f2p::Segment::Word { candidates, .. } = &segs[0] {
+        assert!(candidates.iter().all(|c| c.freq > 0));
+    }
+}
+
+#[test]
 fn candidates_are_ranked_and_nonempty() {
     let segs = engine().phrase("chetori", 5);
     match &segs[0] {
