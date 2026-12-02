@@ -41,8 +41,13 @@ fn main() {
                     .filter(|f| !only_zwnj || f.0.contains(ZWNJ))
                     .max_by_key(|f| f.1)
             };
+            // Verb prefixes می and نمی always take a ZWNJ (میرم is just a
+            // common typo), whatever its share.
+            let prefixed = |f: &&(String, u64)| {
+                f.0.starts_with("می\u{200c}") || f.0.starts_with("نمی\u{200c}")
+            };
             let chosen = match best_of(true) {
-                Some(z) if z.1 * 10 >= total => z,
+                Some(z) if z.1 * 10 >= total || prefixed(&z) => z,
                 _ => best_of(false).expect("non-empty group"),
             };
             (key, (total, chosen.0.clone(), chosen.1))
