@@ -32,6 +32,9 @@ pub fn variations(word: &str) -> Vec<Seg> {
         _ => {}
     }
     let b = word.as_bytes();
+    if b.is_empty() {
+        return Vec::new();
+    }
     if b.len() == 1 {
         return vec![vec![s(word)]];
     }
@@ -88,6 +91,11 @@ mod tests {
     fn digraph_and_long_vowel() {
         assert_eq!(flat("khaab"), vec!["kha|a|b", "kh|a|a|b", "k|h|a|a|b"]);
         assert_eq!(flat("shoo"), vec!["sh|u", "s|h|u"]);
+    }
+
+    #[test]
+    fn empty_input_has_no_variations() {
+        assert!(variations("").is_empty());
     }
 
     #[test]
