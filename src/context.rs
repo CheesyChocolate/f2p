@@ -29,10 +29,10 @@ impl Engine {
     /// P(cur | prev) with stupid backoff.
     fn transition(&self, prev: &Candidate, cur: &Candidate) -> f64 {
         let (kp, kc) = (key(&prev.text), key(&cur.text));
-        if let (Some(b), Some((up, _))) = (self.data.bigram(&kp, &kc), self.data.lookup(&kp)) {
-            if up > 0 {
-                return (b as f64 / up as f64).min(1.0).max(UNKNOWN);
-            }
+        if let (Some(b), Some((up, _))) = (self.data.bigram(&kp, &kc), self.data.lookup(&kp))
+            && up > 0
+        {
+            return (b as f64 / up as f64).clamp(UNKNOWN, 1.0);
         }
         BACKOFF * self.unigram(cur)
     }
