@@ -1,0 +1,179 @@
+//! Finglish -> Persian conversion engine.
+
+use crate::data::{Data, Table};
+use crate::variations::variations;
+
+/// Hard cap on candidate combinations per word (protects against blow-up).
+const MAX_COMBOS: usize = 20_000;
+/// Words longer than this are passed through unchanged.
+const MAX_WORD_LEN: usize = 24;
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Candidate {
+    pub text: String,
+    /// Corpus frequency (0 = unknown word).
+    pub freq: u64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Segment {
+    /// A finglish word with ranked candidates (best first, never empty).
+    Word { src: String, candidates: Vec<Candidate> },
+    /// Spaces, punctuation, digits, anything left as is.
+    Text(String),
+}
+
+pub struct Engine {
+    data: Data,
+}
+
+fn is_word_char(c: char) -> bool {
+    c.is_ascii_alphabetic() || c == '\''
+}
+
+fn map_punct(c: char) -> char {
+    match c {
+        ',' => '،',
+        '?' => '؟',
+        ';' => '؛',
+        c => c,
+    }
+}
+
+impl Engine {
+    pub fn new() -> Self {
+        Self { data: Data::embedded() }
+    }
+
+    /// Ranked candidates for a single word (at most `limit`, at least one).
+    pub fn word(&self, word: &str, limit: usize) -> Vec<Candidate> {
+        let lower = word.to_ascii_lowercase();
+        if let Some(p) = self.data.dict.get(&lower) {
+            return vec![Candidate { text: p.clone(), freq: u64::MAX }];
+        }
+        if lower.len() > MAX_WORD_LEN {
+            return vec![Candidate { text: word.to_string(), freq: 0 }];
+        }
+
+        let mut out: Vec<Candidate> = Vec::new();
+        for seg in variations(&lower) {
+            for text in self.expand(&seg) {
+                if !out.iter().any(|c| c.text == text) {
+                    let freq = self.data.freq.get(&text).copied().unwrap_or(0);
+                    out.push(Candidate { text, freq });
+                }
+            }
+        }
+        // Stable sort keeps generation order (most likely spelling first)
+        // among equally frequent (usually unknown) candidates.
+        out.sort_by(|a, b| b.freq.cmp(&a.freq));
+        out.truncate(limit.max(1));
+        if out.is_empty() {
+            out.push(Candidate { text: word.to_string(), freq: 0 });
+        }
+        out
+    }
+
+    /// Cartesian product of per-letter options for one segmentation.
+    fn expand(&self, letters: &[String]) -> Vec<String> {
+        let n = letters.len();
+        let mut options: Vec<&[String]> = Vec::with_capacity(n);
+        for (i, l) in letters.iter().enumerate() {
+            let table: &Table = match i {
+                0 => &self.data.beginning,
+                i if i == n - 1 => &self.data.ending,
+                _ => &self.data.middle,
+            };
+            match table.get(l) {
+                Some(v) if !v.is_empty() => options.push(v),
+                _ => return Vec::new(),
+            }
+        }
+        let mut combos: usize = 1;
+        for o in &options {
+            combos = combos.saturating_mul(o.len());
+        }
+        // Too many combinations: only keep the top options per position.
+        let keep = if combos > MAX_COMBOS { 2 } else { usize::MAX };
+
+        let mut acc = vec![String::new()];
+        for o in options {
+            let o = &o[..o.len().min(keep)];
+            let mut next = Vec::with_capacity(acc.len() * o.len());
+            for a in &acc {
+                for x in o {
+                    next.push(format!("{a}{x}"));
+                }
+            }
+            acc = next;
+        }
+        acc
+    }
+
+    /// Split a phrase into words and passthrough text, converting words.
+    pub fn phrase(&self, input: &str, limit: usize) -> Vec<Segment> {
+        let mut segs = Vec::new();
+        let mut buf = String::new();
+        let mut in_word = false;
+        let flush = |buf: &mut String, in_word: bool, segs: &mut Vec<Segment>| {
+            if buf.is_empty() {
+                return;
+            }
+            let t = std::mem::take(buf);
+            if in_word {
+                let candidates = self.word(&t, limit);
+                segs.push(Segment::Word { src: t, candidates });
+            } else {
+                segs.push(Segment::Text(t.chars().map(map_punct).collect()));
+            }
+        };
+        let chars: Vec<char> = input.chars().collect();
+        for (i, &c) in chars.iter().enumerate() {
+            // An apostrophe only belongs to a word if a letter is adjacent.
+            let word_char = if c == '\'' {
+                let prev = i > 0 && chars[i - 1].is_ascii_alphabetic();
+                let next = chars.get(i + 1).is_some_and(|n| n.is_ascii_alphabetic());
+                prev || next
+            } else {
+                is_word_char(c)
+            };
+            // Tokens glued to digits (e.g. "mp3") stay untouched.
+            if word_char != in_word {
+                flush(&mut buf, in_word, &mut segs);
+                in_word = word_char;
+            }
+            buf.push(c);
+        }
+        flush(&mut buf, in_word, &mut segs);
+        segs
+    }
+
+    /// Best conversion of a whole phrase.
+    pub fn convert(&self, input: &str) -> String {
+        render(&self.phrase(input, 1), &[])
+    }
+}
+
+impl Default for Engine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// Render segments using `choices[i]` (index of chosen candidate for the
+/// i-th word, default 0).
+pub fn render(segs: &[Segment], choices: &[usize]) -> String {
+    let mut out = String::new();
+    let mut w = 0;
+    for s in segs {
+        match s {
+            Segment::Text(t) => out.push_str(t),
+            Segment::Word { candidates, .. } => {
+                let i = choices.get(w).copied().unwrap_or(0).min(candidates.len() - 1);
+                out.push_str(&candidates[i].text);
+                w += 1;
+            }
+        }
+    }
+    out
+}
