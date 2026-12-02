@@ -10,7 +10,7 @@ f2p -c salam                # also copy result to clipboard
 f2p                         # REPL (also: f2p -i)
 ```
 
-REPL: a dimmed live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
+REPL: a cyan live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
 ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:q` quits.
 
 All data is embedded in the binary; the frequency list is compiled to an FST
@@ -52,7 +52,7 @@ sudo -A make install  # copies to /usr/local/bin/f2p
 ## RTL display
 
 For terminals without bidi support the REPL prints the logical (copyable)
-line first, then a dimmed visual-order line (shaped + reordered) for reading.
+line first, then a cyan visual-order line (shaped + reordered) for reading.
 The candidate table also uses visual order. Toggle with `:r`, start without it
 via `--no-rtl`. One-shot: `f2p -r text` prints the visual line to stderr, so
 stdout stays clean. Never copy the visual line, it is presentation forms in

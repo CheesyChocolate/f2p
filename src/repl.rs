@@ -15,11 +15,11 @@ const HELP: &str = "\
 type finglish to convert it
   :N M   use candidate M for word N (see the table), e.g. `:2 3`
   :c     copy the current result to the clipboard
-  :r     toggle the dimmed visual RTL line (display only, do not copy it)
+  :r     toggle the cyan visual RTL line (display only, do not copy it)
   :h     this help
   :q     quit (also Ctrl-D)";
 
-/// Live preview: a dimmed hint after the cursor, recomputed on every keystroke.
+/// Live preview: a cyan hint after the cursor, recomputed on every keystroke.
 #[derive(Helper, Completer, Validator)]
 struct Live<'a> {
     engine: &'a Engine,
@@ -42,7 +42,7 @@ impl Hinter for Live<'_> {
 
 impl Highlighter for Live<'_> {
     fn highlight_hint<'h>(&self, hint: &'h str) -> Cow<'h, str> {
-        Cow::Owned(format!("\x1b[2m{hint}\x1b[0m"))
+        Cow::Owned(format!("\x1b[36m{hint}\x1b[0m"))
     }
 }
 
@@ -127,8 +127,8 @@ fn show(segs: &[Segment], choices: &[usize], rtl: bool) {
     // Logical line first: this is the one to copy from the terminal.
     println!("{text}");
     if rtl {
-        // Display-only visual order, dimmed so it is not mistaken for the copy line.
-        println!("\x1b[2m{}\x1b[0m", visual(&text));
+        // Display-only visual order, cyan so it is not mistaken for the copy line.
+        println!("\x1b[36m{}\x1b[0m", visual(&text));
     }
     let mut n = 0;
     for s in segs {
