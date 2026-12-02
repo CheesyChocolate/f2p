@@ -36,3 +36,12 @@ sudo -A make install  # copies to /usr/local/bin/f2p
 - user dictionary overlay in `~/.config/f2p` for names and corrections
 - bigram/context ranking, learning from REPL picks
 - fzf-style TUI picker
+
+## RTL display
+
+For terminals without bidi support the REPL prints the logical (copyable)
+line first, then a dimmed visual-order line (shaped + reordered) for reading.
+The candidate table also uses visual order. Toggle with `:r`, start without it
+via `--no-rtl`. One-shot: `f2p -r text` prints the visual line to stderr, so
+stdout stays clean. Never copy the visual line, it is presentation forms in
+reversed order.
