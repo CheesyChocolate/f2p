@@ -27,7 +27,13 @@ fn parse_table(src: &str) -> Table {
             let mut it = l.split_whitespace();
             let key = it.next()?;
             let vals = it
-                .map(|v| if v == "nothing" { String::new() } else { v.to_string() })
+                .map(|v| {
+                    if v == "nothing" {
+                        String::new()
+                    } else {
+                        v.to_string()
+                    }
+                })
                 .collect();
             Some((key.to_string(), vals))
         })

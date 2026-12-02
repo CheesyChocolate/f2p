@@ -18,7 +18,10 @@ pub struct Candidate {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Segment {
     /// A finglish word with ranked candidates (best first, never empty).
-    Word { src: String, candidates: Vec<Candidate> },
+    Word {
+        src: String,
+        candidates: Vec<Candidate>,
+    },
     /// Spaces, punctuation, digits, anything left as is.
     Text(String),
 }
@@ -42,17 +45,25 @@ fn map_punct(c: char) -> char {
 
 impl Engine {
     pub fn new() -> Self {
-        Self { data: Data::embedded() }
+        Self {
+            data: Data::embedded(),
+        }
     }
 
     /// Ranked candidates for a single word (at most `limit`, at least one).
     pub fn word(&self, word: &str, limit: usize) -> Vec<Candidate> {
         let lower = word.to_ascii_lowercase();
         if let Some(p) = self.data.dict.get(&lower) {
-            return vec![Candidate { text: p.clone(), freq: u64::MAX }];
+            return vec![Candidate {
+                text: p.clone(),
+                freq: u64::MAX,
+            }];
         }
         if lower.len() > MAX_WORD_LEN {
-            return vec![Candidate { text: word.to_string(), freq: 0 }];
+            return vec![Candidate {
+                text: word.to_string(),
+                freq: 0,
+            }];
         }
 
         let mut out: Vec<Candidate> = Vec::new();
@@ -66,10 +77,13 @@ impl Engine {
         }
         // Stable sort keeps generation order (most likely spelling first)
         // among equally frequent (usually unknown) candidates.
-        out.sort_by(|a, b| b.freq.cmp(&a.freq));
+        out.sort_by_key(|c| std::cmp::Reverse(c.freq));
         out.truncate(limit.max(1));
         if out.is_empty() {
-            out.push(Candidate { text: word.to_string(), freq: 0 });
+            out.push(Candidate {
+                text: word.to_string(),
+                freq: 0,
+            });
         }
         out
     }
@@ -169,7 +183,11 @@ pub fn render(segs: &[Segment], choices: &[usize]) -> String {
         match s {
             Segment::Text(t) => out.push_str(t),
             Segment::Word { candidates, .. } => {
-                let i = choices.get(w).copied().unwrap_or(0).min(candidates.len() - 1);
+                let i = choices
+                    .get(w)
+                    .copied()
+                    .unwrap_or(0)
+                    .min(candidates.len() - 1);
                 out.push_str(&candidates[i].text);
                 w += 1;
             }

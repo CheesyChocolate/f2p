@@ -21,7 +21,11 @@ pub fn copy(text: &str) -> Result<()> {
         else {
             continue;
         };
-        child.stdin.take().expect("piped stdin").write_all(text.as_bytes())?;
+        child
+            .stdin
+            .take()
+            .expect("piped stdin")
+            .write_all(text.as_bytes())?;
         if child.wait()?.success() {
             return Ok(());
         }

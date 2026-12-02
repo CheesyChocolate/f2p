@@ -33,12 +33,10 @@ pub fn run(engine: &Engine, limit: usize) -> anyhow::Result<()> {
             match cmd.split_whitespace().collect::<Vec<_>>().as_slice() {
                 ["q" | "quit"] => break,
                 ["h" | "help"] => println!("{HELP}"),
-                ["c" | "copy"] => {
-                    match clipboard::copy(&render(&segs, &choices)) {
-                        Ok(()) => println!("copied"),
-                        Err(e) => eprintln!("{e}"),
-                    }
-                }
+                ["c" | "copy"] => match clipboard::copy(&render(&segs, &choices)) {
+                    Ok(()) => println!("copied"),
+                    Err(e) => eprintln!("{e}"),
+                },
                 [n, m] => match (n.parse::<usize>(), m.parse::<usize>()) {
                     (Ok(n), Ok(m)) if n >= 1 && n <= choices.len() => {
                         let count = word_candidates(&segs, n - 1);
@@ -57,7 +55,12 @@ pub fn run(engine: &Engine, limit: usize) -> anyhow::Result<()> {
         }
 
         segs = engine.phrase(line, limit);
-        choices = vec![0; segs.iter().filter(|s| matches!(s, Segment::Word { .. })).count()];
+        choices = vec![
+            0;
+            segs.iter()
+                .filter(|s| matches!(s, Segment::Word { .. }))
+                .count()
+        ];
         show(&segs, &choices);
     }
     Ok(())
