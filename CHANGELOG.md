@@ -1,3 +1,10 @@
+## [0.1.4](https://github.com/CheesyChocolate/f2p/compare/v0.1.3...v0.1.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* keep the REPL preview while editing mid-line ([c227839](https://github.com/CheesyChocolate/f2p/commit/c227839f794191b9f0e081cf6e86139c84cce044))
+
 ## [0.1.3](https://github.com/CheesyChocolate/f2p/compare/v0.1.2...v0.1.3) (2026-12-16)
 
 
