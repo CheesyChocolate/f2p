@@ -60,6 +60,7 @@ jobs:
           - { os: ubuntu-latest, target: x86_64-linux }
           - { os: ubuntu-24.04-arm, target: aarch64-linux }
           - { os: macos-latest, target: aarch64-macos }
+          - { os: windows-latest, target: x86_64-windows }
     steps:
       - uses: actions/checkout@v7
         with:
@@ -72,22 +73,30 @@ jobs:
         run: cargo build --release --locked
 
       - name: Package
+        shell: bash
         env:
           VERSION: ${{ needs.release.outputs.version }}
         run: |
           name="f2p-${VERSION}-${{ matrix.target }}"
           mkdir -p "$name/data"
-          cp target/release/f2p LICENSE NOTICE.md "$name/"
+          cp LICENSE NOTICE.md "$name/"
           cp data/LICENSE.md data/LICENSE-finglish.txt "$name/data/"
-          tar -czf "$name.tar.gz" "$name"
-          shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cp target/release/f2p.exe "$name/"
+            asset="$name.zip"
+            7z a "$asset" "$name"
+          else
+            cp target/release/f2p "$name/"
+            asset="$name.tar.gz"
+            tar -czf "$asset" "$name"
+          fi
+          shasum -a 256 "$asset" > "$asset.sha256"
+          echo "ASSET=$asset" >> "$GITHUB_ENV"
 
       - name: Upload to release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.release.outputs.version }}
         run: |
-          gh release upload "v${VERSION}" \
-            "f2p-${VERSION}-${{ matrix.target }}.tar.gz" \
-            "f2p-${VERSION}-${{ matrix.target }}.tar.gz.sha256" \
-            --clobber
+          gh release upload "v${VERSION}" "$ASSET" "$ASSET.sha256" --clobber
