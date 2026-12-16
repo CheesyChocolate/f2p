@@ -50,7 +50,6 @@ blind.
   `cargo build --release --locked`.
 - A `make dist` target that makes a release tarball (binary, `LICENSE`,
   `NOTICE.md`, `data/LICENSE.md`).
-- A GitHub release with the binary attached for each tag.
 
 ## Mixed-language passthrough
 
