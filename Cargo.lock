@@ -160,6 +160,7 @@ dependencies = [
  "fst",
  "rustyline",
  "unicode-bidi",
+ "windows-sys",
 ]
 
 [[package]]

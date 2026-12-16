@@ -46,7 +46,28 @@ impl Highlighter for Live<'_> {
     }
 }
 
+/// Legacy consoles (cmd, Windows PowerShell) print ANSI colours as garbage
+/// unless asked to interpret them. rustyline only does so while reading a line.
+#[cfg(windows)]
+fn enable_ansi() {
+    use windows_sys::Win32::System::Console::{
+        ENABLE_VIRTUAL_TERMINAL_PROCESSING, GetConsoleMode, GetStdHandle, STD_OUTPUT_HANDLE,
+        SetConsoleMode,
+    };
+    // SAFETY: plain Win32 calls on our own stdout handle; `mode` outlives the
+    // call that writes it. Failure (redirected stdout) leaves things as is.
+    unsafe {
+        let out = GetStdHandle(STD_OUTPUT_HANDLE);
+        let mut mode = 0;
+        if GetConsoleMode(out, &mut mode) != 0 {
+            SetConsoleMode(out, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
+    }
+}
+
 pub fn run(engine: &Engine, limit: usize, rtl_init: bool) -> anyhow::Result<()> {
+    #[cfg(windows)]
+    enable_ansi();
     let rtl_cell = Rc::new(Cell::new(rtl_init));
     let mut rl = Editor::<Live, DefaultHistory>::new()?;
     rl.set_helper(Some(Live {

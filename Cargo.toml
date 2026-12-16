@@ -17,3 +17,4 @@ fst = "0.4.7"
 
 [target."cfg(windows)".dependencies]
 clipboard-win = "5.4"
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
