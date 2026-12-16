@@ -1,3 +1,10 @@
+## [0.1.3](https://github.com/CheesyChocolate/f2p/compare/v0.1.2...v0.1.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* copy to the clipboard on macOS ([db5912c](https://github.com/CheesyChocolate/f2p/commit/db5912cef15c8dba7f7b1beae8b383c574599fc2))
+
 ## [0.1.2](https://github.com/CheesyChocolate/f2p/compare/v0.1.1...v0.1.2) (2026-12-16)
 
 
