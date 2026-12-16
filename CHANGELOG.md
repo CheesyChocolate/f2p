@@ -1,3 +1,11 @@
+## [0.1.2](https://github.com/CheesyChocolate/f2p/compare/v0.1.1...v0.1.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* copy to the clipboard on Windows ([2bb8208](https://github.com/CheesyChocolate/f2p/commit/2bb8208164298b18a5d0f7eced27dbe9a24b8d9a))
+* render REPL colours in legacy Windows consoles ([f6fc943](https://github.com/CheesyChocolate/f2p/commit/f6fc943d4cef709303503dfad84183eb2583d247))
+
 # [0.1.1](https://github.com/CheesyChocolate/f2p/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 
