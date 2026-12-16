@@ -41,4 +41,5 @@ Output therefore contains ZWNJ although generation never does.
 - `src/repl.rs`: REPL with live preview, candidate table, `:N M` picks.
 - `src/visual.rs`: display-only shaped and reordered text for terminals
   without bidi. Never copy that line.
-- `src/clipboard.rs`: Win32 clipboard on Windows, else wl-copy, xclip or xsel.
+- `src/clipboard.rs`: Win32 clipboard on Windows, pbcopy on macOS, else
+  wl-copy, xclip or xsel.
