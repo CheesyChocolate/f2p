@@ -4,7 +4,7 @@ use crate::clipboard;
 use f2p::visual::visual;
 use f2p::{Engine, Segment, render};
 use rustyline::highlight::Highlighter;
-use rustyline::hint::Hinter;
+use rustyline::hint::{Hint, Hinter};
 use rustyline::history::DefaultHistory;
 use rustyline::{Completer, Context, Editor, Helper, Validator, error::ReadlineError};
 use std::borrow::Cow;
@@ -26,17 +26,30 @@ struct Live<'a> {
     rtl: Rc<Cell<bool>>,
 }
 
-impl Hinter for Live<'_> {
-    type Hint = String;
+/// Preview text. It is display only, so Right arrow must not insert it.
+struct Preview(String);
 
-    fn hint(&self, line: &str, pos: usize, _ctx: &Context<'_>) -> Option<String> {
-        // Only at the end of the line, and never for :commands.
-        if pos != line.len() || line.trim().is_empty() || line.trim_start().starts_with(':') {
+impl Hint for Preview {
+    fn display(&self) -> &str {
+        &self.0
+    }
+
+    fn completion(&self) -> Option<&str> {
+        None
+    }
+}
+
+impl Hinter for Live<'_> {
+    type Hint = Preview;
+
+    fn hint(&self, line: &str, _pos: usize, _ctx: &Context<'_>) -> Option<Preview> {
+        // Shown wherever the cursor is, but never for :commands.
+        if line.trim().is_empty() || line.trim_start().starts_with(':') {
             return None;
         }
         let out = self.engine.convert(line.trim());
         let out = if self.rtl.get() { visual(&out) } else { out };
-        Some(format!("  \u{2192} {out}"))
+        Some(Preview(format!("  \u{2192} {out}")))
     }
 }
 
@@ -170,5 +183,24 @@ fn show(segs: &[Segment], choices: &[usize], rtl: bool) {
                 .collect();
             println!("  {n} {src}: {}", list.join("  "));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preview_stays_while_editing_mid_line_and_is_never_inserted() {
+        let engine = Engine::new();
+        let live = Live {
+            engine: &engine,
+            rtl: Rc::new(Cell::new(false)),
+        };
+        let history = DefaultHistory::new();
+        let ctx = Context::new(&history);
+        let preview = live.hint("salam khoobi", 2, &ctx).expect("preview");
+        assert!(preview.display().contains("سلام"));
+        assert!(preview.completion().is_none());
     }
 }
