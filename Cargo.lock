@@ -156,6 +156,7 @@ dependencies = [
  "anyhow",
  "arabic",
  "clap",
+ "clipboard-win",
  "fst",
  "rustyline",
  "unicode-bidi",

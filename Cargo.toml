@@ -14,3 +14,6 @@ unicode-bidi = "0.3.18"
 
 [build-dependencies]
 fst = "0.4.7"
+
+[target."cfg(windows)".dependencies]
+clipboard-win = "5.4"

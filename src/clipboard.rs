@@ -1,15 +1,28 @@
-//! Copy text to the system clipboard via whichever helper is installed.
+//! Copy text to the system clipboard: the Win32 API on Windows, otherwise
+//! whichever helper is installed.
 
-use anyhow::{Result, bail};
+use anyhow::Result;
+#[cfg(not(windows))]
+use anyhow::bail;
+#[cfg(not(windows))]
 use std::io::Write;
+#[cfg(not(windows))]
 use std::process::{Command, Stdio};
 
+#[cfg(not(windows))]
 const HELPERS: [(&str, &[&str]); 3] = [
     ("wl-copy", &[]),
     ("xclip", &["-selection", "clipboard"]),
     ("xsel", &["--clipboard", "--input"]),
 ];
 
+#[cfg(windows)]
+pub fn copy(text: &str) -> Result<()> {
+    clipboard_win::set_clipboard_string(text)
+        .map_err(|e| anyhow::anyhow!("could not set the clipboard: {e}"))
+}
+
+#[cfg(not(windows))]
 pub fn copy(text: &str) -> Result<()> {
     for (bin, args) in HELPERS {
         let Ok(mut child) = Command::new(bin)
