@@ -62,6 +62,23 @@ fn map_punct(c: char) -> char {
     }
 }
 
+/// Text at the start of `rest` that must not be converted: how many chars it
+/// takes up in the input, and what to output for them.
+fn literal(rest: &[char]) -> Option<(usize, String)> {
+    match rest.first()? {
+        // {meeting} stays English and loses its braces.
+        '{' => {
+            let end = rest
+                .iter()
+                .take_while(|&&c| c != '\n')
+                .position(|&c| c == '}')?;
+            // An empty pair marks nothing, so it is ordinary text.
+            (end > 1).then(|| (end + 1, rest[1..end].iter().collect()))
+        }
+        _ => None,
+    }
+}
+
 impl Engine {
     pub fn new() -> Self {
         Self {
@@ -180,7 +197,16 @@ impl Engine {
             }
         };
         let chars: Vec<char> = input.chars().collect();
-        for (i, &c) in chars.iter().enumerate() {
+        let mut i = 0;
+        while i < chars.len() {
+            if let Some((len, text)) = literal(&chars[i..]) {
+                flush(&mut buf, in_word, &mut segs);
+                in_word = false;
+                segs.push(Segment::Text(text));
+                i += len;
+                continue;
+            }
+            let c = chars[i];
             // An apostrophe only belongs to a word if a letter is adjacent.
             let word_char = if c == '\'' {
                 let prev = i > 0 && chars[i - 1].is_ascii_alphabetic();
@@ -194,6 +220,7 @@ impl Engine {
                 in_word = word_char;
             }
             buf.push(c);
+            i += 1;
         }
         flush(&mut buf, in_word, &mut segs);
         self.rerank(&mut segs);

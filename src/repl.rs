@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 const HELP: &str = "\
 type finglish to convert it
+  {word} keep text in braces as English, e.g. `man {meeting} daram`
   :N M   use candidate M for word N (see the table), e.g. `:2 3`
   :c     copy the current result to the clipboard
   :r     toggle the cyan visual RTL line (display only, do not copy it)

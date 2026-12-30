@@ -61,3 +61,24 @@ fn c_and_ph_letters() {
     assert_eq!(engine().convert("cafe"), "کافه");
     assert!(engine().word("phone", 5).iter().any(|c| c.text == "فون"));
 }
+
+#[test]
+fn braces_keep_english() {
+    let e = engine();
+    assert_eq!(e.convert("salam {meeting} khoobi"), "سلام meeting خوبی");
+    assert_eq!(e.convert("{Pull request, ok?}"), "Pull request, ok?");
+    // Endings glued to the closing brace are still converted.
+    assert_eq!(
+        e.convert("{commit}ha"),
+        format!("commit{}", e.convert("ha"))
+    );
+}
+
+#[test]
+fn unpaired_or_empty_braces_are_plain_text() {
+    let e = engine();
+    assert_eq!(e.convert("{salam"), "{سلام");
+    assert_eq!(e.convert("salam}"), "سلام}");
+    assert_eq!(e.convert("salam {}"), "سلام {}");
+    assert_eq!(e.convert("{salam\nsalam}"), "{سلام\nسلام}");
+}
