@@ -17,19 +17,20 @@ struct Cli {
     #[arg(short, long)]
     interactive: bool,
 
-    /// Show up to N ranked candidates per word instead of only the best.
-    #[arg(short = 'n', long, value_name = "N", default_value_t = 1)]
-    candidates: usize,
+    /// Show up to N ranked candidates per word [default: 1, REPL: 5]. In the REPL: :n N.
+    #[arg(short = 'n', long, value_name = "N")]
+    candidates: Option<usize>,
 
-    /// One-shot: also print a display-only visual RTL line to stderr.
-    #[arg(short, long)]
+    /// Also show a display-only visual RTL line (on stderr in one-shot) [default: off, REPL: on].
+    /// In the REPL: :r.
+    #[arg(short, long, overrides_with = "no_rtl")]
     rtl: bool,
 
-    /// REPL: start with the visual RTL line off (toggle with :r).
-    #[arg(long)]
+    /// Do not show the visual RTL line.
+    #[arg(long, overrides_with = "rtl")]
     no_rtl: bool,
 
-    /// Copy the result to the clipboard. REPL: copy every result (toggle with :a).
+    /// Copy every result to the clipboard. In the REPL: :c.
     #[arg(short, long)]
     copy: bool,
 }
@@ -95,19 +96,24 @@ fn main() -> Result<()> {
     let engine = Engine::new();
     let stdin_tty = io::stdin().is_terminal();
 
-    if cli.interactive || (cli.text.is_empty() && stdin_tty) {
-        return repl::run(&engine, cli.candidates.max(5), !cli.no_rtl, cli.copy);
+    // Every flag works in both modes; only the defaults differ.
+    let repl = cli.interactive || (cli.text.is_empty() && stdin_tty);
+    let candidates = cli.candidates.unwrap_or(if repl { 5 } else { 1 }).max(1);
+    let rtl = cli.rtl || (repl && !cli.no_rtl);
+
+    if repl {
+        return repl::run(&engine, candidates, rtl, cli.copy);
     }
 
     let mut out = Vec::new();
     if cli.text.is_empty() {
-        out = convert_lines(&engine, io::stdin().lock().lines(), cli.candidates)?;
+        out = convert_lines(&engine, io::stdin().lock().lines(), candidates)?;
     } else {
-        out.push(convert_line(&engine, &cli.text.join(" "), cli.candidates));
+        out.push(convert_line(&engine, &cli.text.join(" "), candidates));
     }
     let result = out.join("\n");
     println!("{result}");
-    if cli.rtl {
+    if rtl {
         eprintln!("{}", f2p::visual::visual(&result));
     }
     if cli.copy {

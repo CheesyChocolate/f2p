@@ -13,13 +13,15 @@ use std::rc::Rc;
 
 const HELP: &str = "\
 type finglish to convert it
-  {word} keep text in braces as English, e.g. `man {meeting} daram`
-  :N M   use candidate M for word N (see the table), e.g. `:2 3`
-  :c     copy the current result to the clipboard
-  :a     toggle copying every result automatically (start with it on: f2p -c)
-  :r     toggle the cyan visual RTL line (display only, do not copy it)
-  :h     this help
-  :q     quit (also Ctrl-D)";
+  {word}               keep text in braces as English, e.g. `man {meeting} daram`
+  :N M                 use candidate M for word N (see the table), e.g. `:2 3`
+  :y, :yank            copy the current result once
+  :q, :quit            quit (also Ctrl-D)
+same letters and names as the command line flags:
+  :c, :copy            toggle copying every result
+  :r, :rtl             toggle the cyan visual RTL line (display only, do not copy it)
+  :n N, :candidates N  show up to N candidates per word from now on
+  :h, :help            this help";
 
 /// Live preview: a cyan hint after the cursor, recomputed on every keystroke.
 #[derive(Helper, Completer, Validator)]
@@ -88,7 +90,7 @@ fn auto_copy(segs: &[Segment], choices: &[usize]) {
 
 pub fn run(
     engine: &Engine,
-    limit: usize,
+    mut limit: usize,
     rtl_init: bool,
     mut copy_each: bool,
 ) -> anyhow::Result<()> {
@@ -126,14 +128,21 @@ pub fn run(
                     rtl_cell.set(rtl);
                     println!("rtl line {}", if rtl { "on" } else { "off" });
                 }
-                ["c" | "copy"] => match clipboard::copy(&render(&segs, &choices)) {
+                ["y" | "yank"] => match clipboard::copy(&render(&segs, &choices)) {
                     Ok(()) => println!("copied"),
                     Err(e) => eprintln!("{e}"),
                 },
-                ["a" | "auto"] => {
+                ["c" | "copy"] => {
                     copy_each = !copy_each;
-                    println!("auto copy {}", if copy_each { "on" } else { "off" });
+                    println!("copy {}", if copy_each { "on" } else { "off" });
                 }
+                ["n" | "candidates", n] => match n.parse::<usize>() {
+                    Ok(n) if n >= 1 => {
+                        limit = n;
+                        println!("up to {n} candidates per word");
+                    }
+                    _ => eprintln!("expected a number from 1, e.g. `:n 5`"),
+                },
                 [n, m] => match (n.parse::<usize>(), m.parse::<usize>()) {
                     (Ok(n), Ok(m)) if n >= 1 && n <= choices.len() => {
                         let count = word_candidates(&segs, n - 1);
