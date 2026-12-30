@@ -29,7 +29,7 @@ struct Cli {
     #[arg(long)]
     no_rtl: bool,
 
-    /// Copy the result to the clipboard.
+    /// Copy the result to the clipboard. REPL: copy every result (toggle with :a).
     #[arg(short, long)]
     copy: bool,
 }
@@ -96,7 +96,7 @@ fn main() -> Result<()> {
     let stdin_tty = io::stdin().is_terminal();
 
     if cli.interactive || (cli.text.is_empty() && stdin_tty) {
-        return repl::run(&engine, cli.candidates.max(5), !cli.no_rtl);
+        return repl::run(&engine, cli.candidates.max(5), !cli.no_rtl, cli.copy);
     }
 
     let mut out = Vec::new();

@@ -16,6 +16,7 @@ type finglish to convert it
   {word} keep text in braces as English, e.g. `man {meeting} daram`
   :N M   use candidate M for word N (see the table), e.g. `:2 3`
   :c     copy the current result to the clipboard
+  :a     toggle copying every result automatically (start with it on: f2p -c)
   :r     toggle the cyan visual RTL line (display only, do not copy it)
   :h     this help
   :q     quit (also Ctrl-D)";
@@ -79,7 +80,18 @@ fn enable_ansi() {
     }
 }
 
-pub fn run(engine: &Engine, limit: usize, rtl_init: bool) -> anyhow::Result<()> {
+fn auto_copy(segs: &[Segment], choices: &[usize]) {
+    if let Err(e) = clipboard::copy(&render(segs, choices)) {
+        eprintln!("not copied: {e}");
+    }
+}
+
+pub fn run(
+    engine: &Engine,
+    limit: usize,
+    rtl_init: bool,
+    mut copy_each: bool,
+) -> anyhow::Result<()> {
     #[cfg(windows)]
     enable_ansi();
     let rtl_cell = Rc::new(Cell::new(rtl_init));
@@ -118,12 +130,19 @@ pub fn run(engine: &Engine, limit: usize, rtl_init: bool) -> anyhow::Result<()> 
                     Ok(()) => println!("copied"),
                     Err(e) => eprintln!("{e}"),
                 },
+                ["a" | "auto"] => {
+                    copy_each = !copy_each;
+                    println!("auto copy {}", if copy_each { "on" } else { "off" });
+                }
                 [n, m] => match (n.parse::<usize>(), m.parse::<usize>()) {
                     (Ok(n), Ok(m)) if n >= 1 && n <= choices.len() => {
                         let count = word_candidates(&segs, n - 1);
                         if m >= 1 && m <= count {
                             choices[n - 1] = m - 1;
                             show(&segs, &choices, rtl);
+                            if copy_each {
+                                auto_copy(&segs, &choices);
+                            }
                         } else {
                             eprintln!("word {n} has candidates 1..={count}");
                         }
@@ -143,6 +162,9 @@ pub fn run(engine: &Engine, limit: usize, rtl_init: bool) -> anyhow::Result<()> 
                 .count()
         ];
         show(&segs, &choices, rtl);
+        if copy_each {
+            auto_copy(&segs, &choices);
+        }
     }
     Ok(())
 }
