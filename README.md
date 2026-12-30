@@ -11,8 +11,11 @@ f2p                         # REPL (also: f2p -i)
 f2p -c                      # REPL that copies every result
 ```
 
-REPL: a cyan live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
-ambiguous word. `:N M` picks candidate M for word N, `:y` (`:yank`) copies the result once, `:q` (`:quit`) quits.
+REPL: a cyan live preview follows your cursor as you type and edit; on Enter you
+get the result plus a numbered candidate table per ambiguous word. `:N M` picks
+candidate M for word N, `:y` (`:yank`) copies the result once, `:q` (`:quit`)
+quits. The full user guide is in the
+[wiki](https://github.com/CheesyChocolate/f2p/wiki).
 
 Flags work in both modes, and each has a REPL command with the same short and long name:
 
@@ -33,9 +36,10 @@ at build time (`build.rs`), so startup is a few milliseconds.
 - Mixed text and punctuation are kept; `, ? ;` become `، ؟ ؛`. Tokens with
   digits (`mp3`) are left alone.
 - Put English in braces to keep it: `man ye {meeting} daram` gives
-  `من یه meeting دارم`, and `{commit}ha` still converts the ending. In the shell,
-  quote the text if the braces contain a space (`'{pull request}'`).
+  `من یه meeting دارم`, and `{commit}ha` still converts the ending.
 - Code in backticks and fenced code blocks is left as typed.
+- In the shell, put text with braces or backticks in single quotes
+  (`f2p '{pull request} ro bebin'`).
 - Run `cargo run --release --example eval` to score the converter against
   `tests/gold.tsv`.
 
@@ -84,8 +88,8 @@ built and attached with checksums. `docs:`, `chore:` and `refactor:` commits do 
 For terminals without bidi support the REPL prints the logical (copyable)
 line first, then a cyan visual-order line (shaped + reordered) for reading.
 The candidate table also uses visual order. Toggle with `:r`, start without it
-via `--no-rtl`. One-shot: `f2p -r text` prints the visual line to stderr, so
-stdout stays clean. Never copy the visual line, it is presentation forms in
+via `--no-rtl`. In one-shot mode it is off unless you pass `-r`, and it goes to
+stderr so stdout stays clean. Never copy the visual line, it is presentation forms in
 reversed order.
 
 ## License
