@@ -8,10 +8,11 @@ echo "man irani hastam" | f2p
 f2p -n 3 "mamnoon shoma"    # ranked candidates per word
 f2p -c salam                # also copy result to clipboard
 f2p                         # REPL (also: f2p -i)
+f2p -c                      # REPL that copies every result
 ```
 
 REPL: a cyan live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
-ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:q` quits.
+ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:a` toggles copying every result, `:q` quits.
 
 All data is embedded in the binary; the frequency list is compiled to an FST
 at build time (`build.rs`), so startup is a few milliseconds.
