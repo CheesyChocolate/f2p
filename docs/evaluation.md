@@ -38,8 +38,8 @@ Single sources alone were worse than the mix (Wikipedia alone: dev phrases
 55%, subtitles alone: dev words 85.7%), so the mix is used.
 
 Remaining known failure types: genuinely ambiguous words (`chai` vs `چی`,
-`ali` vs `عالی`), final `e` (`nakone` vs `نکن`), and table gaps such as a
-silent `y` (`biyam` for `بیام`).
+`ali` vs `عالی`) and final `e` (`nakone` vs `نکن`). The silent `y` in `biyam`
+(`بیام`) was fixed later.
 
 Final comparison on all gold entries (top-1):
 
