@@ -75,6 +75,26 @@ fn literal(rest: &[char]) -> Option<(usize, String)> {
             // An empty pair marks nothing, so it is ordinary text.
             (end > 1).then(|| (end + 1, rest[1..end].iter().collect()))
         }
+        // `code` and ```blocks``` stay as typed, backticks included.
+        '`' => {
+            let ticks = |s: &[char]| s.iter().take_while(|&&c| c == '`').count();
+            let n = ticks(rest);
+            let mut i = n;
+            while i < rest.len() {
+                // Only a fenced block may span lines.
+                if rest[i] == '\n' && n < 3 {
+                    break;
+                }
+                // A span is closed by a run of the same length.
+                let run = ticks(&rest[i..]);
+                if run == n {
+                    return Some((i + n, rest[..i + n].iter().collect()));
+                }
+                i += run.max(1);
+            }
+            // Never closed: step over the whole run, it is ordinary text.
+            Some((n, rest[..n].iter().collect()))
+        }
         _ => None,
     }
 }

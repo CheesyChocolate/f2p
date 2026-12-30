@@ -82,3 +82,26 @@ fn unpaired_or_empty_braces_are_plain_text() {
     assert_eq!(e.convert("salam {}"), "سلام {}");
     assert_eq!(e.convert("{salam\nsalam}"), "{سلام\nسلام}");
 }
+
+#[test]
+fn code_spans_are_untouched() {
+    let e = engine();
+    assert_eq!(
+        e.convert("salam `git commit` khoobi"),
+        "سلام `git commit` خوبی"
+    );
+    assert_eq!(e.convert("`fn main() {}`"), "`fn main() {}`");
+    assert_eq!(e.convert("`` a ` {b} ``"), "`` a ` {b} ``");
+    assert_eq!(
+        e.convert("```\nls, {a}\n```\nsalam"),
+        "```\nls, {a}\n```\nسلام"
+    );
+}
+
+#[test]
+fn unclosed_backticks_are_plain_text() {
+    let e = engine();
+    assert_eq!(e.convert("`salam"), "`سلام");
+    assert_eq!(e.convert("``salam`"), "``سلام`");
+    assert_eq!(e.convert("`salam\nsalam`"), "`سلام\nسلام`");
+}
