@@ -12,7 +12,16 @@ f2p -c                      # REPL that copies every result
 ```
 
 REPL: a cyan live preview follows your cursor as you type and edit; on Enter you get the result plus a numbered candidate table per
-ambiguous word. `:N M` picks candidate M for word N, `:c` copies, `:a` toggles copying every result, `:q` quits.
+ambiguous word. `:N M` picks candidate M for word N, `:y` (`:yank`) copies the result once, `:q` (`:quit`) quits.
+
+Flags work in both modes, and each has a REPL command with the same short and long name:
+
+| Flag | REPL | Effect | Default |
+|---|---|---|---|
+| `-c`, `--copy` | `:c`, `:copy` | copy every result | off |
+| `-r`, `--rtl` (off: `--no-rtl`) | `:r`, `:rtl` (toggles) | visual RTL line | off in one-shot, on in the REPL |
+| `-n N`, `--candidates N` | `:n N`, `:candidates N` | candidates per word | 1 in one-shot, 5 in the REPL |
+| `-h`, `--help` | `:h`, `:help` | help | |
 
 All data is embedded in the binary; the frequency list is compiled to an FST
 at build time (`build.rs`), so startup is a few milliseconds.
