@@ -22,6 +22,10 @@ at build time (`build.rs`), so startup is a few milliseconds.
   `h` (`chandeh`); `chande` reads as `چنده` when it fits the sentence.
 - Mixed text and punctuation are kept; `, ? ;` become `، ؟ ؛`. Tokens with
   digits (`mp3`) are left alone.
+- Put English in braces to keep it: `man ye {meeting} daram` gives
+  `من یه meeting دارم`, and `{commit}ha` still converts the ending. In the shell,
+  quote the text if the braces contain a space (`'{pull request}'`).
+- Code in backticks and fenced code blocks is left as typed.
 - Run `cargo run --release --example eval` to score the converter against
   `tests/gold.tsv`.
 

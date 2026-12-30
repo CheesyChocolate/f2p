@@ -55,7 +55,8 @@ blind.
 
 Detect English words (`meeting`, `deadline`, `commit`) and leave them in Latin
 letters instead of converting them. Useful for Persian text with English tech
-terms. Needs a word list or a classifier, and a way to force either reading.
+terms. Needs a word list or a classifier. Forcing the English reading already
+works with braces (`{meeting}`); a way to force the Persian one is missing.
 
 ## Persian digits and punctuation
 
