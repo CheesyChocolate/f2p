@@ -1,3 +1,17 @@
+# [0.2.0](https://github.com/CheesyChocolate/f2p/compare/v0.1.4...v0.2.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* leave code spans and fenced blocks unconverted ([f482127](https://github.com/CheesyChocolate/f2p/commit/f482127dd8f03c7c6792d921c1836bc1f37c3554))
+
+
+### Features
+
+* keep text in braces as English ([8faa23f](https://github.com/CheesyChocolate/f2p/commit/8faa23faa962c59061efa47bfc00b3fd87d418ba))
+* optionally copy every REPL result ([e4bc6ba](https://github.com/CheesyChocolate/f2p/commit/e4bc6ba52628d8b9f8b884fab60001a8bad1e56a))
+* use the same flags in the REPL and the CLI ([93726e8](https://github.com/CheesyChocolate/f2p/commit/93726e820b763210fc3b7489770156b566eafe4b))
+
 ## [0.1.4](https://github.com/CheesyChocolate/f2p/compare/v0.1.3...v0.1.4) (2026-12-16)
 
 
